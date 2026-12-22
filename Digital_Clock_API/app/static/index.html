@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Clock</title>
+<style>
+  body { font-family: system-ui, sans-serif; display: grid; justify-items: center; gap: 16px; padding: 32px; }
+  #digital { font-size: 3rem; font-variant-numeric: tabular-nums; }
+  svg { width: 220px; height: 220px; }
+  line { stroke: currentColor; stroke-linecap: round; }
+  #error { color: #b00020; }
+</style>
+</head>
+<body>
+  <label>Timezone
+    <select id="tz">
+      <option>Asia/Kolkata</option><option>UTC</option><option>Europe/London</option>
+      <option>America/New_York</option><option>Asia/Tokyo</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="h12"> 12-hour</label>
+  <svg viewBox="-50 -50 100 100" aria-label="Analog clock">
+    <circle r="48" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line id="h" y2="-24" stroke-width="3"/>
+    <line id="m" y2="-36" stroke-width="2"/>
+    <line id="s" y2="-42" stroke-width="0.8" style="stroke:#d33"/>
+  </svg>
+  <div id="digital">--:--:--</div>
+  <div id="date"></div>
+  <div id="error" role="alert"></div>
+<script>
+  const $ = id => document.getElementById(id);
+
+  async function getJson(url) {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error.message);
+    return data;
+  }
+
+  // Simple polling: ask the API once a second and draw what it returns.
+  async function tick() {
+    const tz = encodeURIComponent($("tz").value);
+    try {
+      const t24 = await getJson(`/api/clock/format/24h?tz=${tz}`);
+      const [h, m, s] = t24.time.split(":").map(Number);
+      $("h").setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2})`);
+      $("m").setAttribute("transform", `rotate(${m * 6})`);
+      $("s").setAttribute("transform", `rotate(${s * 6})`);
+      const shown = $("h12").checked ? await getJson(`/api/clock/format/12h?tz=${tz}`) : t24;
+      $("digital").textContent = shown.time;
+      $("date").textContent = `${shown.date} (${shown.timezone})`;
+      $("error").textContent = "";
+    } catch (err) {
+      $("error").textContent = `Cannot reach the clock API: ${err.message}`;
+    }
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
