@@ -45,11 +45,3 @@ sequenceDiagram
 
 ## How the frontend consumes the clock
 The page calls `/api/clock/format/24h` once a second, turns the hours, minutes and seconds into hand angles (analog), and shows the text (digital; the 12-hour endpoint when ticked). The server's clock is the source of truth, so a wrong clock on the user's device does not affect the display. Polling is simple but costs one or two requests per second per viewer; a larger product would fetch occasionally and tick locally.
-
-## Implementation log (learning stages)
-1. Studied the fundamentals: `API_Fundamentals.md`.
-2. Chose FastAPI and a router/service layout: `API_Architecture.md`.
-3. Built the Calculator API with a single error format and unit tests.
-4. Built the Digital Clock API and a demo page.
-5. Wrote the API test cases, ran them over HTTP and with Newman.
-6. Exported the OpenAPI files.
